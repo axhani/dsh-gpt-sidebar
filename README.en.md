@@ -46,7 +46,6 @@ node desktop-adapter.mjs --apply "D:/A/deepseek/resources/app.asar"
 ```
 
 3. Reopen Harness and sign in once in the **ChatGPT** tab
-   <br><sub>A sign-in made in the old "browser" tab is not migrated</sub>
 4. Quit and reopen Harness normally; the ChatGPT tab reuses the local storage
 
 > [!NOTE]

@@ -46,7 +46,6 @@ node desktop-adapter.mjs --apply "D:/A/deepseek/resources/app.asar"
 ```
 
 3. 重新打开 Harness，在 **ChatGPT** 标签页里登录一次
-   <br><sub>旧版「浏览器」标签页里的临时登录不会自动迁移</sub>
 4. 正常退出再重开 Harness，ChatGPT 标签页就能复用本机存储了
 
 > [!NOTE]
