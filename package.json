@@ -1,7 +1,7 @@
 {
   "name": "dsh-gpt-sidebar",
-  "version": "1.0.0",
-  "description": "Open the official ChatGPT website in the DeepSeek Harness right sidebar, beside your current conversation.",
+  "version": "1.1.0",
+  "description": "Open the official ChatGPT website in a persistent right-sidebar tab of DeepSeek Harness, beside your current conversation.",
   "license": "MIT",
   "author": "axhani",
   "homepage": "https://github.com/axhani/dsh-gpt-sidebar#readme",
@@ -14,22 +14,18 @@
   },
   "private": true,
   "type": "module",
-  "keywords": [
-    "dsh",
-    "dsh-plugin",
-    "deepseek-harness",
-    "chatgpt",
-    "sidebar"
-  ],
+  "keywords": ["dsh", "dsh-plugin", "deepseek-harness", "chatgpt", "sidebar"],
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
+    "./desktop-adapter": "./desktop-adapter.mjs",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
   "files": [
     "index.js",
     "client.js",
+    "desktop-adapter.mjs",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
@@ -38,16 +34,13 @@
     "LICENSE"
   ],
   "dsh": {
-    "bundle": {
-      "patch": "./cordis.patch.yml"
-    },
+    "bundle": { "patch": "./cordis.patch.yml" },
     "client": {
       "platform": "web",
       "immediately": true,
       "inject": [
         "@deepseek-ai/dsh-client-ui-conversation",
-        "@deepseek-ai/dsh-client-ui-sidebar-right",
-        "@deepseek-ai/dsh-client-ui-sidebar-browser"
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
       ]
     }
   }

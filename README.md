@@ -1,95 +1,77 @@
 # ChatGPT Sidebar for DeepSeek Harness
 
-A DeepSeek Harness plugin that puts the official ChatGPT website in the right sidebar, next to your current conversation.
-
-Click **ChatGPT** in the conversation session header, or pick **ChatGPT** from the right sidebar's add page. The plugin opens `https://chatgpt.com/` in the isolated browser that Harness already ships, as a normal sidebar browser tab.
+A DeepSeek Harness desktop plugin. Click **ChatGPT** in the conversation header, or pick **ChatGPT** from the right sidebar's add page, and chat with GPT beside your current Harness conversation. The GPT tab ships its own reload and new-chat buttons.
 
 [中文说明](README.zh.md)
 
-## What it does
+## Keeping the sign-in (1.1.0)
 
-- Adds a **ChatGPT** button to the conversation session header actions.
-- Registers a **ChatGPT** entry on the right sidebar add page (`sidebar.right.tab.guide.entry`), so the sidebar is discoverable without hunting for the header button.
-- Registers a sidebar tab of its own that explains the plugin and can (re)open the page.
-- Opens the real `https://chatgpt.com/` site through Harness's built-in, isolated browser: the plugin delegates navigation, leases, popups and teardown to the host instead of embedding its own `<iframe>`.
-- Remembers the tab it opened per session. Clicking the button again focuses the existing tab and expands the sidebar instead of opening a duplicate.
-- Ships Chinese and English strings through the Harness locale service.
+The GPT tab uses its own persistent browser partition, `persist:dsh-gpt-sidebar-v1`. On the same machine and the same Harness user-data directory, Chromium keeps GPT's cookies, localStorage and IndexedDB on disk, so every workspace shares the same GPT sign-in. Collapsing the sidebar or switching Harness sessions no longer tears the page down.
 
-## What it does not do
+Harness `0.2.1-rc.2` exposes no persistence hook to plugins, so this part needs the desktop adapter script in this directory. It only makes the workspace identity `dsh-gpt-sidebar:v1` use a persistent partition; every other sidebar browser keeps its process-lifetime partition. The host's sandbox, page isolation and permission limits stay in place. It does not extract, export or store credentials.
 
-These are deliberate limits, not missing features:
+1. Install and enable the plugin.
+2. Check the desktop build from a terminal (use your real `app.asar` path):
+   `node desktop-adapter.mjs --check "D:/A/deepseek/resources/app.asar"`
+3. Save your work, fully quit Harness, then run:
+   `node desktop-adapter.mjs --apply "D:/A/deepseek/resources/app.asar"`
+4. Reopen Harness and sign in once in the dedicated **ChatGPT** tab. A sign-in made in the old "browser" tab is not migrated.
+5. Quit and reopen Harness normally; the ChatGPT tab reuses the local storage. Unsent input is not restored.
 
-- **No OpenAI API key.** Nothing is configured, stored or sent by the plugin. The ChatGPT web session itself handles login, plan and model selection.
-- **No conversation sync.** The plugin does not read your Harness conversation and does not send it to ChatGPT. You type into ChatGPT yourself.
-- **No proxy, no scraping, no header tricks.** It is an entry point to the official site in the host's own browser.
+The adapter rewrites the desktop main script inside `app.asar` and updates its integrity metadata; the untouched archive is backed up under `.desktop-backups/`. An unsupported host version is refused rather than patched with checks disabled. Backups contain no separately exported cookies.
 
-## Requirements
+Re-run `--check` after a Harness update, since an upgrade can overwrite the patch. **Do not describe this as "install the marketplace plugin and stay signed in".**
 
-- DeepSeek Harness with the right sidebar and the built-in browser enabled (the desktop app, or the web UI served by it).
-- Verified against Harness `0.2.1-rc.2`. The plugin uses the host's `sidebarRight`, `sidebarRightTabs`, `slots` and `locale` services plus the sidebar browser tab kind; a host that predates those services will not load it.
-
-## Install
-
-### From the plugin manager (local directory)
-
-1. Open **Plugins → Add plugin**.
-2. Choose the local directory (folder) option and select this folder.
-3. Install and enable it, then reload the window if the button does not appear immediately.
-
-The plugin is linked from where it lives, so keep the folder.
-
-### From GitHub
-
-Pick whichever your Harness build offers:
-
-- **Plugin manager → Add plugin**, and enter the Git address `https://github.com/axhani/dsh-gpt-sidebar` (some builds accept `github:axhani/dsh-gpt-sidebar`).
-- **Command line**, in a Harness profile:
-  ```sh
-  dsh plugin add github:axhani/dsh-gpt-sidebar
-  ```
-  Use `dsh plugin --profile <name> add ...` if you are not on the default profile.
-
-A GitHub install is built from source by pnpm. This package has **no dependencies and no install scripts**, so there is nothing to approve.
-
-### Uninstall
-
-Use the plugin manager's uninstall entry for `dsh-gpt-sidebar`. Do not delete the patch by hand.
-
-## Compatibility and known limits
+## Compatibility
 
 | Item | Status |
 | --- | --- |
-| Harness version tested | `0.2.1-rc.2` (desktop profile) |
-| Platform | Any platform that runs the Harness web UI; the plugin is plain browser-side JavaScript |
+| Harness version tested | `0.2.1-rc.2`, desktop |
+| Platform | DeepSeek Harness Desktop; creates the persistent `webview` through the `dshDesktop.browser` bridge |
+| Plain web UI / browser | Does not work. The page says the desktop app is required, which is intended |
 | OpenAI API key | Not used |
-| Automatic conversation sync | Not implemented |
-| Logged-in ChatGPT chat | **Not verified.** The page opens; a conversation inside it has not been tested end to end. |
-| Login persistence | The host's built-in browser keeps login storage only for the current application process. After fully quitting Harness you may have to log in again. |
-| File downloads, microphone, some login popups | Limited by the host browser, not by this plugin |
-| Network, site verification or login failures | Not bypassed by the plugin |
+| Automatic Harness conversation sync | Not implemented |
+| Logged-in chat | The author verified page loading and the persistent partition locally; a full cross-machine, cross-account chat flow is not verified |
+| Host browser tab | From 1.1.0 the plugin no longer delegates to the host sidebar browser; it owns its own `webview` |
+| File downloads, microphone, some login popups | Limited by Harness and Chromium; not bypassed by the plugin |
 
-The plugin does not change any Harness setting and does not patch host files.
+## Limits
 
-## How it works
+No OpenAI API key is needed. The model, plan, sign-in and chat are all handled by the ChatGPT website; the plugin never sends your Harness conversation to it.
 
-```text
-package.json        dsh.bundle.patch -> cordis.patch.yml, dsh.client.platform = web
-cordis.patch.yml    inserts the gpt-sidebar bundle into the Harness profile
-index.js            plugin entry (server side, intentionally empty)
-client.js           browser bundle: slots, sidebar tab, locale strings
-locale/*.json       storefront metadata
-```
+Keeping local storage is not a guarantee of never signing in again: an expired website session, an explicit sign-out, cleared app data, another computer or another user-data directory can still require a login or a verification. The plugin neither bypasses site verification nor extends cookie lifetime.
 
-`client.js` runs inside Harness's module loader. It injects the four host services it needs, registers the header button and the sidebar entries, and opens the ChatGPT URL through `ctx.sidebarRight.openTab('browser', { params: { url } })` — the same call the host's own browser tab uses.
+## Install
+
+### Local directory
+
+1. Open **Plugins → Add plugin**, choose the local directory option and select this folder.
+2. Install and enable it, then run the adapter steps above.
+
+### From GitHub
+
+- **Plugin manager → Add plugin**, enter `https://github.com/axhani/dsh-gpt-sidebar`;
+- or on the command line: `dsh plugin add github:axhani/dsh-gpt-sidebar`.
+
+The package has no dependencies and no install scripts. Note that a marketplace install only brings the plugin itself — **persistence still requires running the desktop adapter once**.
+
+## Rollback
+
+Uninstalling or disabling the plugin does not clear GPT's data. Fully quit Harness, then:
+
+`node desktop-adapter.mjs --restore "D:/A/deepseek/resources/app.asar" "<full path to the backup>"`
+
+Restore only the backup that matches the installed build; never put an old backup over an upgraded program. A local install links to this directory, so keep it. Uninstall through the Harness plugin manager.
 
 ## Files
 
 - [package.json](package.json) — package metadata, `dsh.bundle` manifest, `dsh.client` entry
 - [cordis.patch.yml](cordis.patch.yml) — the bundle patch
-- [index.js](index.js) — plugin entry
-- [client.js](client.js) — browser-side UI
+- [index.js](index.js) — plugin entry (server side, intentionally empty)
+- [client.js](client.js) — browser-side UI and the `webview`
+- [desktop-adapter.mjs](desktop-adapter.mjs) — desktop persistence adapter (`--check` / `--apply` / `--restore`)
 - [locale/en.json](locale/en.json), [locale/zh.json](locale/zh.json) — storefront metadata
-- [icon.svg](icon.svg) — source icon (SVG; the plugin marketplace asks for a raster image separately)
+- [icon.svg](icon.svg) — source icon (the marketplace asks for a raster image separately)
 
 ## License
 
