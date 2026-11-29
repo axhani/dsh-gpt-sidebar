@@ -21,6 +21,7 @@
 | 🗂️ | **Sidebar entry** | Also on the right sidebar's add page, no need to hunt for the header button |
 | 🔒 | **Persistent partition** | Its own `persist:dsh-gpt-sidebar-v1`; collapsing the sidebar or switching sessions does not tear the page down |
 | 🔄 | **Reload / new chat** | Both buttons live on the tab itself |
+| 📎 | **Carry conversation** | Composes the last few Harness turns into a prompt and writes it into the ChatGPT composer — **it stops there and does not submit** |
 | 🌐 | **Chinese and English UI** | Follows the Harness locale |
 
 ## Quick start
@@ -30,6 +31,17 @@
 3. Click **ChatGPT** in the session header
 
 > Want a first look? The page opens right away, but **keeping the sign-in across restarts** needs the desktop adapter below.
+
+## Carrying the conversation
+
+Click **📎 Carry conversation** on the ChatGPT tab. The plugin reads the current Harness session's recent turns, composes a prompt and writes it into the ChatGPT composer, with the cursor left there — **it never presses Enter for you**, so you can edit first. The dropdown beside it offers 1 / 3 / 5 / 10 / 20 turns, defaulting to 5.
+
+It does not touch your Harness session: no messages sent, no fork, no session file written. The text is read once and dropped.
+
+> [!NOTE]
+> Only "you" and "assistant" messages are read. Harness-injected turns (working directory, time, skill catalogue) are filtered out, and the assistant's reasoning is not included.
+>
+> If ChatGPT is not signed in yet, the composer may not exist on the first click; the plugin then shows a selectable text box you can copy from. Any write failure falls back to that box, so the feature degrades instead of breaking.
 
 ## Keeping the sign-in (1.1.0)
 

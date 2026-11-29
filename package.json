@@ -1,6 +1,6 @@
 {
   "name": "dsh-gpt-sidebar",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Open the official ChatGPT website in a persistent right-sidebar tab of DeepSeek Harness, beside your current conversation.",
   "license": "MIT",
   "author": "axhani",
